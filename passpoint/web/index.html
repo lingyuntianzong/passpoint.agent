@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>及格点.agent · 长期备考自主智能体</title>
+  <link rel="stylesheet" href="static/styles.css?v=2.3.2">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <button class="icon-btn" id="btn-toggle-sidebar" title="展开/收起左侧项目与对话栏">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand__mark">P</span>
+        <span class="brand__text"><strong>及格点</strong><span class="brand__suffix">.agent</span></span>
+      </div>
+      <span class="scope-pill" id="active-scope-pill">全局多科统筹</span>
+    </div>
+
+    <div class="topbar__right">
+      <button class="pill-btn" id="btn-toggle-workspace" title="展开/收起右侧功能工作台">
+        <span id="workspace-toggle-label">展开工作台</span>
+      </button>
+      <button class="pill-btn pill-btn--status" id="btn-model-settings" title="模型与接口设置">
+        <span class="status-dot" id="model-status-dot"></span>
+        <span id="model-status-text">检查模型…</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Persistent Three-Zone App Shell -->
+  <main class="shell" id="app-shell">
+    <!-- Zone 1: Persistent Left Project & Conversation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__scroll">
+        <!-- Global Multi-Subject Scope -->
+        <div class="sb-section">
+          <button class="sb-scope-btn active" id="btn-scope-global">
+            <span class="sb-scope-btn__icon">🌐</span>
+            <span class="sb-scope-btn__main">
+              <strong>全局多科统筹</strong>
+              <small id="global-scope-meta">跨科目排程与资料归类</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Subject Learning Projects -->
+        <div class="sb-section">
+          <div class="sb-section__head">
+            <span>学科学习项目</span>
+            <button class="sb-mini-btn" id="btn-add-subject-modal" title="手动新建学科项目">+ 新建</button>
+          </div>
+          <div class="sb-project-list" id="sb-project-list"></div>
+        </div>
+
+        <!-- Conversations in Current Scope -->
+        <div class="sb-section sb-section--grow">
+          <div class="sb-section__head">
+            <span id="sb-chats-heading">全局对话历史</span>
+            <button class="sb-mini-btn" id="btn-new-chat-sidebar" title="在当前空间开启新对话">+ 新对话</button>
+          </div>
+          <div class="sb-chat-list" id="sb-chat-list"></div>
+        </div>
+
+        <!-- Fixed Quick Entries to All Functional Windows -->
+        <div class="sb-section sb-section--modules">
+          <div class="sb-section__head">
+            <span>功能模块直达</span>
+          </div>
+          <div class="sb-module-grid" id="sb-module-grid">
+            <button class="sb-mod-btn" data-open-window="plan">📅 学习计划 <em id="sb-cnt-plan">0</em></button>
+            <button class="sb-mod-btn" data-open-window="knowledge_map">🗺️ 知识地图 <em id="sb-cnt-map">0</em></button>
+            <button class="sb-mod-btn" data-open-window="research">📚 资料题库 <em id="sb-cnt-research">0</em></button>
+            <button class="sb-mod-btn" data-open-window="practice">✍️ 练习测评 <em id="sb-cnt-practice">0</em></button>
+            <button class="sb-mod-btn sb-mod-btn--full" data-open-window="archive">🧠 长期学情档案与认知记忆</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar__footer">
+        <button class="sb-footer-btn" id="btn-reset-all" title="清空全部数据重新开始">重置工作区</button>
+        <span class="sb-footer-meta">凌云天纵 · 本地持久</span>
+      </div>
+    </aside>
+
+    <!-- Zone 2: Center Natural-Language Conversation Pane -->
+    <section class="chat-pane" id="chat-pane">
+      <div class="chat-header" id="chat-header">
+        <div class="chat-header__title" id="chat-header-title">新的备考对话</div>
+        <div class="chat-header__actions">
+          <button class="btn btn--sm btn--ghost" id="btn-rename-chat" title="重命名当前对话">重命名</button>
+          <button class="btn btn--sm btn--ghost" id="btn-new-chat-top">+ 新对话</button>
+        </div>
+      </div>
+
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-inner" id="chat-messages"></div>
+      </div>
+
+      <!-- Live Agent Execution Strip -->
+      <div class="live-status" id="live-status" hidden>
+        <span class="spinner"></span>
+        <span class="live-status__text" id="live-status-text">智能体正在思考…</span>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <div class="upload-chip-bar" id="upload-chip-bar" hidden></div>
+        <form class="composer" id="chat-form">
+          <input type="file" id="file-input" multiple accept=".txt,.md,.markdown,.docx,.pdf,.json,.csv" hidden>
+          <button type="button" class="icon-btn" id="btn-attach" title="上传本校考纲、课件、笔记或题库 (TXT / MD / DOCX / PDF)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <textarea
+            id="chat-input"
+            rows="1"
+            placeholder="直接用自然语言告诉我你的考试安排、上传资料或学习卡点……"
+          ></textarea>
+          <button type="submit" class="send-btn" id="btn-send" title="发送 (Enter)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+        <div class="composer-hint" id="composer-hint">
+          Enter 发送 · Shift+Enter 换行 · 右侧工作台与左侧对话互不覆盖，成果永久保存
+        </div>
+      </div>
+    </section>
+
+    <!-- Zone 3: Right Co-Owned Dynamic Product Workspace -->
+    <section class="workspace-pane" id="workspace-pane">
+      <nav class="window-dock" id="window-dock" aria-label="功能工作台窗口">
+        <div class="dock-tabs">
+          <button class="dock-tab" data-window="plan">
+            <span>学习计划</span>
+            <span class="dock-badge" id="badge-plan">0</span>
+          </button>
+          <button class="dock-tab" data-window="knowledge_map">
+            <span>知识地图</span>
+            <span class="dock-badge" id="badge-map">0</span>
+          </button>
+          <button class="dock-tab" data-window="research">
+            <span>资料题库</span>
+            <span class="dock-badge" id="badge-research">0</span>
+          </button>
+          <button class="dock-tab" data-window="practice">
+            <span>练习测评</span>
+            <span class="dock-badge" id="badge-practice">0</span>
+          </button>
+          <button class="dock-tab" data-window="archive">
+            <span>学情与记忆</span>
+            <span class="dock-badge" id="badge-archive">0</span>
+          </button>
+        </div>
+        <div class="dock-controls">
+          <button class="dock-pin-btn" id="btn-pin-window" title="锁定当前窗口：AI 更新其他模块时仅提醒，不自动切走当前页面">
+            🔓 跟随 AI
+          </button>
+          <button class="icon-btn" id="btn-close-workspace" title="暂时收起工作台（随时可从左侧或顶部再次打开）">✕</button>
+        </div>
+      </nav>
+
+      <div class="window-banner" id="window-banner" hidden></div>
+
+      <div class="window-body" id="window-body"></div>
+    </section>
+  </main>
+
+  <!-- Create Subject Project Modal -->
+  <div class="modal-backdrop" id="subject-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>新建学科学习项目</h3>
+        <button class="icon-btn" data-close-modal="subject-modal">✕</button>
+      </div>
+      <form class="modal-body form-stack" id="subject-form">
+        <div class="field">
+          <label for="subj-name">科目名称</label>
+          <input type="text" id="subj-name" required placeholder="例如：机械原理、材料力学、线性代数">
+        </div>
+        <div class="field">
+          <label for="subj-date">考试日期</label>
+          <input type="date" id="subj-date" required>
+        </div>
+        <div class="field">
+          <label for="subj-goal">目标策略</label>
+          <select id="subj-goal">
+            <option value="pass">稳妥及格 / 不挂科 (pass)</option>
+            <option value="high">高分冲刺 / 全面覆盖 (high)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subj-level">当前基础</label>
+          <select id="subj-level">
+            <option value="zero">零基础</option>
+            <option value="weak">基础薄弱</option>
+            <option value="basic">有一定基础</option>
+            <option value="solid">基础扎实、冲刺刷题</option>
+          </select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn--ghost" data-close-modal="subject-modal">取消</button>
+          <button type="submit" class="btn btn--primary">创建项目并进入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Model Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>云端模型接口与密钥设置</h3>
+        <button class="icon-btn" data-close-modal="settings-modal">✕</button>
+      </div>
+      <form class="modal-body form-stack" id="settings-form">
+        <div class="field">
+          <label>当前接入状态</label>
+          <div class="info-box" id="settings-status-box">正在读取配置…</div>
+        </div>
+        <div class="field">
+          <label for="cfg-base-url">API 接口地址（OpenAI 兼容 Base URL）</label>
+          <input type="text" id="cfg-base-url" required placeholder="例如：https://api.openai.com/v1 或任意兼容接口地址">
+        </div>
+        <div class="field">
+          <label for="cfg-model">模型名称（Model）</label>
+          <input type="text" id="cfg-model" required placeholder="输入您所选服务商支持的模型标识">
+        </div>
+        <div class="field">
+          <label for="cfg-api-key">API 密钥（留空则沿用已加密保存的密钥；修改后将加密存储，不明文落盘）</label>
+          <input type="password" id="cfg-api-key" placeholder="输入新的 API Key">
+        </div>
+        <div class="info-box" id="settings-test-result" hidden></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn--ghost" data-close-modal="settings-modal">取消</button>
+          <button type="submit" class="btn btn--primary" id="btn-settings-test-save">测试连接并保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2-Step First-Launch Gate: Step 1 Vendor-Neutral Disclaimer -> Step 2 BYOK Model Connection Test -->
+  <div class="consent-overlay" id="consent-overlay" hidden>
+    <div class="consent-card" id="onboard-step-1">
+      <div class="consent-card__brand">
+        <span class="brand__mark">P</span>
+        <span><strong>及格点</strong><span class="brand__suffix">.agent</span> · 步骤 1 / 2 · 使用授权与免责声明</span>
+      </div>
+      <h2>欢迎使用及格点.agent 自主备考智能体</h2>
+      <div class="consent-card__body">
+        <p>本产品是一个模型无关的自主备考智能体框架，由用户自行接入云端或第三方大语言模型 API 提供智能体服务。在调用模型的过程中，用户输入的内容及与任务相关的学情、用户画像和记忆信息将被发送至您所配置的模型服务提供商进行处理。</p>
+        <p>请您自行避免上传涉及个人隐私、机密及其他敏感信息的内容，并充分了解您所选模型服务商的数据处理与隐私政策。</p>
+        <p class="consent-card__note">您的长期学习档案、学习者画像（<code>USER.md</code>）与认知记忆（<code>MEMORY.md</code>）保存在当前服务实例的数据目录中；您输入的 API 密钥将以加密形式保存（Windows DPAPI / Linux Fernet 加密），不会以明文落盘。</p>
+      </div>
+      <div class="consent-card__foot">
+        <button type="button" class="btn btn--primary btn--lg" id="btn-accept-consent">我已阅读并接受</button>
+      </div>
+    </div>
+
+    <div class="consent-card" id="onboard-step-2" hidden>
+      <div class="consent-card__brand">
+        <span class="brand__mark">P</span>
+        <span><strong>及格点</strong><span class="brand__suffix">.agent</span> · 步骤 2 / 2 · 接入您的模型接口</span>
+      </div>
+      <h2>配置云端模型 API 并校验连通性</h2>
+      <p style="font-size:13px;color:var(--ink-500);margin-bottom:14px;">请填入您自行申请的任意 OpenAI 兼容大语言模型接口地址、模型名称与密钥。系统将先发送一次轻量连通性校验请求，验证接通后加密保存并正式进入工作台。</p>
+      <form class="form-stack" id="onboard-model-form">
+        <div class="field">
+          <label for="ob-base-url">API 接口地址（Base URL）</label>
+          <input type="text" id="ob-base-url" required placeholder="例如：https://api.openai.com/v1（兼容任意云端或中转接口）">
+        </div>
+        <div class="field">
+          <label for="ob-model">模型名称（Model Name）</label>
+          <input type="text" id="ob-model" required placeholder="填写您想使用的模型名称">
+        </div>
+        <div class="field">
+          <label for="ob-api-key">API 密钥（API Key · 加密存储，不明文落盘）</label>
+          <input type="password" id="ob-api-key" placeholder="请输入您的 API Key">
+          <div id="ob-key-hint" style="font-size:11.5px;color:var(--ok);margin-top:4px;" hidden></div>
+        </div>
+        <div class="info-box" id="ob-test-status" hidden></div>
+        <div class="consent-card__foot" style="margin-top:6px;">
+          <button type="submit" class="btn btn--primary btn--lg" id="btn-ob-verify">测试连接并进入工作台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="static/app.js?v=2.3.2"></script>
+</body>
+</html>

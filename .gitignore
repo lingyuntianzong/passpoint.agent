@@ -1,0 +1,39 @@
+# Private research, material imports, and local outputs
+/research/
+/local/
+/materials/
+/.astrometric/
+*.pdf
+*.sqlite*
+*.db
+*.db-*
+*.log
+*.jsonl
+
+# Credentials. The tracked example uses empty placeholders.
+.env
+.env.*
+!/.env.example
+.envrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.dpapi
+*.clixml
+credentials.json
+secrets.json
+
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/

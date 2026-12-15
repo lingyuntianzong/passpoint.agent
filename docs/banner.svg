@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236" role="img" aria-labelledby="title">
+  <title id="title">及格点.agent · PassPoint.agent — 凌云天纵</title>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".2">
+      <stop stop-color="#12182e"/><stop offset=".63" stop-color="#172656"/><stop offset="1" stop-color="#233fa1"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.15" fill="#b3caff" opacity=".23"/>
+    </pattern>
+    <linearGradient id="flow">
+      <stop stop-color="#658dff" stop-opacity="0"/><stop offset=".72" stop-color="#96baff"/><stop offset="1" stop-color="#c8e0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="236" rx="24" fill="url(#paper)"/>
+  <rect x="480" width="708" height="236" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif">
+    <rect x="54" y="69" width="98" height="98" fill="#181715" stroke="#ffffff" stroke-opacity=".24" rx="26"/>
+    <path fill="white" fill-rule="evenodd" d="M86 144V92h20c26 0 26 35 0 35h-9v17zm11-26h8c13 0 13-17 0-17h-8z"/>
+    <text x="181" y="86" fill="#b5c9ff" font-size="20" font-weight="600" letter-spacing="2">及格点.agent</text>
+    <text x="177" y="147" fill="white" font-size="62" font-weight="700" letter-spacing="-2">PassPoint<tspan fill="#9bb9ff">.agent</tspan></text>
+  </g>
+  <g fill="none" stroke="url(#flow)" stroke-width="2.5">
+    <path d="M574 52C719 52 720 118 877 118"/>
+    <path d="M590 93C681 4 753 189 877 118"/>
+    <path d="M581 177C725 224 730 50 877 118"/>
+    <path d="M604 145C701 170 755 118 877 118"/>
+    <path d="M600 198C720 211 785 118 877 118"/>
+  </g>
+  <g fill="none" stroke="#bcd8ff" stroke-width="2.5">
+    <path d="M877 118H991M877 118C951 118 922 66 990 66M877 118C951 118 922 170 990 170"/>
+    <circle cx="877" cy="118" r="36" opacity=".26"/><circle cx="877" cy="118" r="23" opacity=".65"/>
+  </g>
+  <circle cx="877" cy="118" r="12" fill="#abf2df"/>
+  <g fill="#ebf2ff"><circle cx="719" cy="78" r="4"/><circle cx="739" cy="165" r="4"/><circle cx="765" cy="127" r="4"/></g>
+  <g fill="#a5c6ff">
+    <rect x="985" y="58" width="136" height="16" rx="8"/>
+    <rect x="985" y="110" width="92" height="16" rx="8" fill="#abf2df"/>
+    <rect x="985" y="162" width="114" height="16" rx="8"/>
+  </g>
+</svg>
