@@ -39,13 +39,31 @@ From a message like the one above, the agent can record your exam date, starting
 Get-FileHash -Algorithm SHA256 .\PassPoint.agent-v2.3.2-beta.1-Windows-x64.zip
 ```
 
-3. Extract the entire ZIP to a new writable folder. Double-click `Start-PassPoint.cmd` and keep the window open. If your browser does not open, visit the local address printed in the window.
-4. Read the usage notice. If you agree, proceed to [model setup](docs/onboarding.png). Enter your OpenAI-compatible service's base URL, model ID and API key yourself. The workspace opens after a successful connection test. Provider charges may apply.
+3. Extract the entire ZIP to a new writable folder. Double-click `Start-PassPoint.cmd` in the **portable** folder and keep the window open. If your browser does not open, visit the local address printed in the window.
+4. Read the usage notice. If you agree, proceed to [model setup](docs/onboarding.png). Enter the base URL, model ID and key yourself, then select **测试连接并进入工作台** (Test connection and enter workspace).
+
+If you see `Start-PassPoint-Agent.cmd` at the top level, you have the **source code**. Download the Windows x64 portable ZIP above or follow “Run from source” below.
+
+<details>
+<summary>First model setup · Fields, costs and troubleshooting</summary>
+
+Choose a service with an OpenAI-compatible **Chat Completions** endpoint. Check that your model supports streaming and tool calls. Review the provider's data policy and pricing, then look up these three fields in its API documentation and dashboard.
+
+- **Base URL** is the API root. Keep any required path such as `/v1`. The app adds `/chat/completions` if needed. Avoid pasting the URL of a chat website.
+- **Model Name** is the exact model ID your account can access. Copy it from the dashboard.
+- **API Key** is a secret you generate in the provider's dashboard. Check the endpoint domain before entering it in the local settings page. Keep it out of assistant chats, screenshots and issues. Revoke and replace exposed keys immediately.
+
+**Connection and cost** — The test sends a short, potentially billable request to the endpoint you entered. On success, the app encrypts and saves the key. The test checks basic chat connectivity only. For rates per million tokens, estimate each request as `(input tokens × input rate + output tokens × output rate) ÷ 1,000,000`. One conversation can trigger multiple calls. Check your provider's bill for actual charges.
+
+**Troubleshooting** — Check the key for 401, balance for 402, model permissions for 403, and endpoint path and model ID for 404. For timeouts, check your network and proxy. If the response lacks `choices` or is not JSON, confirm the endpoint supports Chat Completions.
+
+</details>
 
 ### For Agents · Send this to your assistant
 
 ```text
-Please read https://github.com/lingyuntianzong/passpoint.agent, choose an installation method for my operating system, and help me download, verify and launch PassPoint.agent.
+Please read the project guide at https://github.com/lingyuntianzong/passpoint.agent
+Choose an installation method for my operating system and help me download, verify and launch PassPoint.agent.
 ```
 
 An assistant with local execution access can follow [AGENTS.md](AGENTS.md) or use the standalone [SKILL.md](https://raw.githubusercontent.com/lingyuntianzong/passpoint.agent/v2.3.2-beta.1/skills/passpoint/SKILL.md). The [installer](scripts/install-windows.ps1) verifies a tagged release, extracts it to a separate directory and checks the local page. You handle consent and credentials.
@@ -70,13 +88,15 @@ The portable edition keeps its SQLite database, memory and settings in `data/` i
 <details>
 <summary>Run from source · Windows x64</summary>
 
-Use Python 3.14 and PowerShell in the source root. The default data directory is `.astrometric/`.
+We recommend Python 3.14 for source installs. Regression tests for this release ran on 3.14.4. Open PowerShell in the source root and check `python --version` before running these commands.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m passpoint --host 127.0.0.1 --port 8765 --open
+.\Start-PassPoint-Agent.cmd
 ```
+
+For later launches, double-click `Start-PassPoint-Agent.cmd` in the source root. It prefers the project's `.venv` and stores data in `.astrometric/` by default. The launcher under `packaging/windows/` is for the portable build.
 
 </details>
 

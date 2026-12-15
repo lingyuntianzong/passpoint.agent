@@ -39,8 +39,25 @@
 Get-FileHash -Algorithm SHA256 .\PassPoint.agent-v2.3.2-beta.1-Windows-x64.zip
 ```
 
-3. 完整解压到可写的新目录，双击 `Start-PassPoint.cmd`。保持窗口开启。若浏览器未自动打开，访问启动窗口显示的本机地址。
-4. 自行阅读使用说明，同意后进入[模型设置](docs/onboarding.png)。填写所选 OpenAI 兼容服务的 Base URL、模型名和 API Key，通过连接测试后进入工作台。服务商可能按量计费。
+3. 完整解压到可写的新目录，双击便携版根目录的 `Start-PassPoint.cmd`。保持窗口开启。若浏览器未自动打开，访问启动窗口显示的本机地址。
+4. 阅读使用说明，同意后进入[模型设置](docs/onboarding.png)。亲自填写接口地址、模型名和密钥，点击「测试连接并进入工作台」。
+
+如果根目录里看到的是 `Start-PassPoint-Agent.cmd`，你下载的是**源码**。想直接运行，请下载上面的 Windows x64 便携包。想从源码启动，请按下文「从源码运行」准备环境。
+
+<details>
+<summary>第一次配置模型？展开查看填写方法、费用和连接排查</summary>
+
+选择提供 OpenAI 兼容 **Chat Completions** 接口的服务，确认所选模型支持流式输出和工具调用。先查看服务商的数据政策和计费规则，再从其 API 文档和控制台找到以下三项。
+
+- **Base URL** 是 API 基础地址。复制服务商给出的完整前缀，按文档保留 `/v1` 等路径。应用会自动补齐 `/chat/completions`，请勿填写聊天网页地址。
+- **Model Name** 是账号有权调用的模型 ID，按控制台原样填写。
+- **API Key** 是在服务商控制台生成的访问密钥。核对接口域名后，只在本机设置页输入。不要发给助手，也不要放进截图或 Issue。若已泄露，请立即在控制台撤销并换新。
+
+**连接与费用**　测试会向所填地址发送一次简短的真实请求，可能计费。通过后应用会加密保存密钥。测试只确认基本对话接口可用。若按每百万 token 分别计价，单次费用约为 `（输入 token 数 × 输入单价 + 输出 token 数 × 输出单价）÷ 1,000,000`。一次对话可能多次调用模型，实际费用以服务商账单为准。
+
+**连接失败**　401 查密钥，402 查余额，403 查模型权限，404 查地址路径和模型 ID。超时时检查网络和代理。若提示缺少 `choices` 或返回非 JSON 内容，请确认使用的是 Chat Completions 接口。
+
+</details>
 
 ### For Agents · 复制给你的助手
 
@@ -70,13 +87,15 @@ Get-FileHash -Algorithm SHA256 .\PassPoint.agent-v2.3.2-beta.1-Windows-x64.zip
 <details>
 <summary>从源码运行 · Windows x64</summary>
 
-在源码根目录用 Python 3.14 和 PowerShell 执行以下命令。默认数据目录为 `.astrometric/`。
+源码推荐使用 Python 3.14，本版回归测试使用 3.14.4。在源码根目录打开 PowerShell，确认 `python --version` 显示预期版本后执行以下命令。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m passpoint --host 127.0.0.1 --port 8765 --open
+.\Start-PassPoint-Agent.cmd
 ```
+
+以后可直接双击根目录的 `Start-PassPoint-Agent.cmd`。它优先使用项目的 `.venv`，默认数据目录为 `.astrometric/`。`packaging/windows/` 下的脚本供便携版打包使用。
 
 </details>
 
